@@ -1,12 +1,21 @@
 package db.btvn01.controller;
 
 import db.btvn01.common.ApiResponse;
+import db.btvn01.dto.EnrollCourseRequest;
+import db.btvn01.dto.EnrollmentDetail;
 import db.btvn01.model.Enrollment;
 import db.btvn01.service.EnrollmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -19,26 +28,27 @@ public class EnrollmentController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Enrollment>>> getAllEnrollments() {
-        return ResponseEntity.ok(ApiResponse.success("Fetched all enrollments successfully", enrollmentService.getAllEnrollments()));
+        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", enrollmentService.getAllEnrollments()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Enrollment>> getEnrollmentById(@PathVariable long id) {
         try {
             Enrollment enrollment = enrollmentService.findEnrollmentById(id);
-            return ResponseEntity.ok(ApiResponse.success("Fetched successfully", enrollment));
+            return ResponseEntity.ok(ApiResponse.success("Đã tìm thấy", enrollment));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.fail(e.getMessage()));
         }
     }
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<Enrollment>> createEnrollment(@RequestBody Enrollment enrollment) {
+    // Endpoint đăng ký khóa học: POST /enrollments/enroll-course
+    @PostMapping("/enroll-course")
+    public ResponseEntity<ApiResponse<EnrollmentDetail>> enrollCourse(@RequestBody EnrollCourseRequest request) {
         try {
-            Enrollment created = enrollmentService.createEnrollment(enrollment);
+            EnrollmentDetail detail = enrollmentService.enrollCourse(request);
             return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(ApiResponse.success("Created successfully", created));
+                    .body(ApiResponse.success("Đăng ký khóa học thành công", detail));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(ApiResponse.fail(e.getMessage()));
@@ -49,7 +59,7 @@ public class EnrollmentController {
     public ResponseEntity<ApiResponse<Enrollment>> updateEnrollment(@PathVariable long id, @RequestBody Enrollment enrollment) {
         try {
             Enrollment updated = enrollmentService.updateEnrollment(id, enrollment);
-            return ResponseEntity.ok(ApiResponse.success("Updated successfully", updated));
+            return ResponseEntity.ok(ApiResponse.success("Cập nhật thành công", updated));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.fail(e.getMessage()));
@@ -60,7 +70,7 @@ public class EnrollmentController {
     public ResponseEntity<ApiResponse<Enrollment>> deleteEnrollment(@PathVariable long id) {
         try {
             Enrollment deleted = enrollmentService.deleteEnrollmentById(id);
-            return ResponseEntity.ok(ApiResponse.success("Deleted successfully", deleted));
+            return ResponseEntity.ok(ApiResponse.success("Xóa thành công", deleted));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(ApiResponse.fail(e.getMessage()));
