@@ -1,8 +1,8 @@
 package db.btvn01.service;
 
 import db.btvn01.model.Course;
-import db.btvn01.model.Instructor;
 import db.btvn01.repository.CourseRepository;
+import db.btvn01.repository.InstructorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,25 +12,34 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CourseService {
     private final CourseRepository courseRepository;
+    private final InstructorRepository instructorRepository;
 
     public List<Course> getAllCourses() {
         return courseRepository.findAll();
     }
 
-    public Course getCourseById(Long id) {
-        return courseRepository.findById(id);
+    public Course findCourseById(long id) {
+        return courseRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Course not found with id: " + id));
     }
 
-    public Course saveCourse(Course instructor) {
-        return courseRepository.save(instructor);
+    public Course createCourse(Course course) {
+        // Kiểm tra Instructor tồn tại
+        instructorRepository.findById(course.getInstructorId())
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + course.getInstructorId()));
+
+        return courseRepository.create(course);
     }
 
-    public Course updateCourse(Long id, Course instructor) {
-        return courseRepository.update(id, instructor);
+    public Course updateCourse(long id, Course course) {
+        // Kiểm tra Instructor tồn tại
+        instructorRepository.findById(course.getInstructorId())
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + course.getInstructorId()));
+
+        return courseRepository.update(id, course);
     }
 
-    public Course deleteCourse(Long id) {
-        return courseRepository.delete(id);
+    public Course deleteCourseById(long id) {
+        return courseRepository.deleteById(id);
     }
-
 }

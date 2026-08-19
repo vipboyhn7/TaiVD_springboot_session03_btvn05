@@ -16,19 +16,20 @@ public class InstructorService {
         return instructorRepository.findAll();
     }
 
-    public Instructor getInstructorById(Long id) {
-        return instructorRepository.findById(id);
+    public Instructor findInstructorById(long id) {
+        return instructorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + id));
     }
 
-    public Instructor saveInstructor(Instructor instructor) {
-        return instructorRepository.save(instructor);
+    public Instructor createInstructor(Instructor instructor) {
+        return instructorRepository.create(instructor);
     }
 
-    public Instructor updateInstructor(Long id, Instructor instructor) {
+    public Instructor updateInstructor(long id, Instructor instructor) {
         return instructorRepository.update(id, instructor);
     }
 
-    public Instructor deleteInstructor(Long id) {
-        return instructorRepository.delete(id);
+    public Instructor deleteInstructorById(long id) {
+        return instructorRepository.deleteById(id);
     }
 }

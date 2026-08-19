@@ -6,64 +6,64 @@ import db.btvn01.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/courses")
+@RequiredArgsConstructor
 public class CourseController {
 
     private final CourseService courseService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<Course>>> getAll() {
-        List<Course> courses = courseService.getAllCourses();
-        return ResponseEntity.ok(ApiResponse.success("Lấy danh sách thành công", courses));
+    public ResponseEntity<ApiResponse<List<Course>>> getAllCourses() {
+        return ResponseEntity.ok(ApiResponse.success("Fetched all courses successfully", courseService.getAllCourses()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Course>> getById(@PathVariable Long id) {
-        Course course = courseService.getCourseById(id);
-        if (course == null) {
+    public ResponseEntity<ApiResponse<Course>> getCourseById(@PathVariable long id) {
+        try {
+            Course course = courseService.findCourseById(id);
+            return ResponseEntity.ok(ApiResponse.success("Fetched successfully", course));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.fail("Không tìm thấy với ID = " + id));
+                    .body(ApiResponse.fail(e.getMessage()));
         }
-        return ResponseEntity.ok(ApiResponse.success("Lấy thông tin thành công", course));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<Course>> create(@RequestBody Course course) {
-        Course created = courseService.saveCourse(course);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.success("Thêm mới thành công", created));
+    public ResponseEntity<ApiResponse<Course>> createCourse(@RequestBody Course course) {
+        try {
+            Course created = courseService.createCourse(course);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(ApiResponse.success("Created successfully", created));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(ApiResponse.fail(e.getMessage()));
+        }
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Course>> update(@PathVariable Long id, @RequestBody Course course) {
-        Course updated = courseService.updateCourse(id, course);
-        if (updated == null) {
+    public ResponseEntity<ApiResponse<Course>> updateCourse(@PathVariable long id, @RequestBody Course course) {
+        try {
+            Course updated = courseService.updateCourse(id, course);
+            return ResponseEntity.ok(ApiResponse.success("Updated successfully", updated));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.fail("Cập nhật thất bại: Không tìm thấy ID = " + id));
+                    .body(ApiResponse.fail(e.getMessage()));
         }
-        return ResponseEntity.ok(ApiResponse.success("Cập nhật thông tin thành công", updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
-        Course deleted = courseService.deleteCourse(id);
-        if (deleted == null) {
+    public ResponseEntity<ApiResponse<Course>> deleteCourse(@PathVariable long id) {
+        try {
+            Course deleted = courseService.deleteCourseById(id);
+            return ResponseEntity.ok(ApiResponse.success("Deleted successfully", deleted));
+        } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.fail("Xóa thất bại: Không tìm thấy ID = " + id));
+                    .body(ApiResponse.fail(e.getMessage()));
         }
-        return ResponseEntity.ok(ApiResponse.success("Xóa thành công", null));
     }
 }

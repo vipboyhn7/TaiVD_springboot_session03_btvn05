@@ -5,52 +5,47 @@ import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Repository
 public class InstructorRepository {
-    public final List<Instructor> instructors = new ArrayList<>();
+    private final List<Instructor> instructors = new ArrayList<>();
 
     public InstructorRepository() {
-        instructors.add(new Instructor(1L, "Dua Anh", "ducanh@gmail.com"));
-        instructors.add(new Instructor(2L, "Phan Anh", "phananh@gmail.com"));
-        instructors.add(new Instructor(3L, "Anh Tai", "anhtai@gmail.com"));
+        instructors.add(new Instructor(1L, "Nguyen Thuy Hang", "hangnt@fe.edu.vn"));
+        instructors.add(new Instructor(2L, "Tran Tuan Anh", "anhtt@fe.edu.vn"));
     }
 
     public List<Instructor> findAll() {
         return instructors;
     }
 
-    public Instructor findById(Long id) {
+    public Optional<Instructor> findById(long id) {
         return instructors.stream()
-                .filter(in -> in.getId().equals(id))
-                .findFirst()
-                .orElse(null);
+                .filter(i -> Objects.equals(i.getId(), id))
+                .findFirst();
     }
 
-    public Instructor save(Instructor instructor) {
+    public Instructor create(Instructor instructor) {
         instructors.add(instructor);
         return instructor;
     }
 
-    public Instructor update(Long id, Instructor instructor) {
-        Instructor oldInstructor = findById(id);
-        if (oldInstructor == null) {
-            return null;
-        }
+    public Instructor update(long id, Instructor updated) {
+        Instructor existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + id));
 
-        oldInstructor.setName(instructor.getName());
-        oldInstructor.setEmail(instructor.getEmail());
-
-        return oldInstructor;
+        existing.setName(updated.getName());
+        existing.setEmail(updated.getEmail());
+        return existing;
     }
 
-    public Instructor delete(Long id) {
-        Instructor oldInstructor = findById(id);
-        if (oldInstructor == null) {
-            return null;
-        }
+    public Instructor deleteById(long id) {
+        Instructor existing = findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + id));
 
-        instructors.remove(oldInstructor);
-        return oldInstructor;
+        instructors.remove(existing);
+        return existing;
     }
 }
