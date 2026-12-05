@@ -10,7 +10,7 @@ env:
 
 jobs:
   print_env_job:
-    runs-on: [self-hosted, quickbite] 
+    runs-on: ubuntu-latest
 
     steps:
       - name: Lấy mã nguồn về máy Runner
