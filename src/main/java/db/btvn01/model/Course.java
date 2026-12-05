@@ -37,6 +37,8 @@ public class Course {
     @Transient
     private Long instructorId;
 
+    private cc;
+
     @JsonProperty("instructorId")
     public Long getInstructorId() {
         return instructor != null ? instructor.getId() : instructorId;
