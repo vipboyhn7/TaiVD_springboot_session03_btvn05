@@ -9,11 +9,13 @@ import db.btvn01.repository.EnrollmentRepository;
 import db.btvn01.repository.InstructorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseRepository courseRepository;
@@ -29,6 +31,7 @@ public class EnrollmentService {
     }
 
     // Nghiệp vụ đăng ký khóa học nâng cao
+    @Transactional
     public EnrollmentDetail enrollCourse(EnrollCourseRequest request) {
         // 1. Kiểm tra Course tồn tại
         Course course = courseRepository.findById(request.getCourseId())
@@ -44,21 +47,30 @@ public class EnrollmentService {
                 .orElseThrow(() -> new RuntimeException("Giảng viên phụ trách khóa học không tồn tại với ID = " + course.getInstructorId()));
 
         // 4. Lưu Enrollment
-        Enrollment enrollment = new Enrollment(request.getId(), request.getStudentName(), request.getCourseId());
-        enrollmentRepository.create(enrollment);
+        Enrollment enrollment = new Enrollment();
+        enrollment.setStudentName(request.getStudentName());
+        enrollment.setCourse(course);
+        enrollmentRepository.save(enrollment);
 
         // 5. Trả về thông tin chi tiết qua DTO EnrollmentDetail
         return new EnrollmentDetail(enrollment.getId(), enrollment.getStudentName(), course);
     }
 
+    @Transactional
     public Enrollment updateEnrollment(long id, Enrollment enrollment) {
-        courseRepository.findById(enrollment.getCourseId())
+        Course course = courseRepository.findById(enrollment.getCourseId())
                 .orElseThrow(() -> new RuntimeException("Course not found with id: " + enrollment.getCourseId()));
 
-        return enrollmentRepository.update(id, enrollment);
+        Enrollment existing = findEnrollmentById(id);
+        existing.setStudentName(enrollment.getStudentName());
+        existing.setCourse(course);
+        return enrollmentRepository.save(existing);
     }
 
+    @Transactional
     public Enrollment deleteEnrollmentById(long id) {
-        return enrollmentRepository.deleteById(id);
+        Enrollment existing = findEnrollmentById(id);
+        enrollmentRepository.delete(existing);
+        return existing;
     }
 }

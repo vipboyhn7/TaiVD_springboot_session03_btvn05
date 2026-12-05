@@ -1,15 +1,18 @@
 package db.btvn01.service;
 
 import db.btvn01.model.Course;
+import db.btvn01.model.Instructor;
 import db.btvn01.repository.CourseRepository;
 import db.btvn01.repository.InstructorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CourseService {
     private final CourseRepository courseRepository;
     private final InstructorRepository instructorRepository;
@@ -23,23 +26,29 @@ public class CourseService {
                 .orElseThrow(() -> new RuntimeException("Course not found with id: " + id));
     }
 
+    @Transactional
     public Course createCourse(Course course) {
-        // Kiểm tra Instructor tồn tại
-        instructorRepository.findById(course.getInstructorId())
-                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + course.getInstructorId()));
-
-        return courseRepository.create(course);
+        course.setInstructor(findInstructor(course.getInstructorId()));
+        return courseRepository.save(course);
     }
 
     public Course updateCourse(long id, Course course) {
-        // Kiểm tra Instructor tồn tại
-        instructorRepository.findById(course.getInstructorId())
-                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + course.getInstructorId()));
-
-        return courseRepository.update(id, course);
+        Instructor instructor = findInstructor(course.getInstructorId());
+        Course existing = findCourseById(id);
+        existing.setTitle(course.getTitle());
+        existing.setStatus(course.getStatus());
+        existing.setInstructor(instructor);
+        return courseRepository.save(existing);
     }
 
     public Course deleteCourseById(long id) {
-        return courseRepository.deleteById(id);
+        Course existing = findCourseById(id);
+        courseRepository.delete(existing);
+        return existing;
+    }
+
+    private Instructor findInstructor(Long id) {
+        return instructorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + id));
     }
 }

@@ -4,11 +4,13 @@ import db.btvn01.model.Instructor;
 import db.btvn01.repository.InstructorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class InstructorService {
     private final InstructorRepository instructorRepository;
 
@@ -21,15 +23,23 @@ public class InstructorService {
                 .orElseThrow(() -> new RuntimeException("Instructor not found with id: " + id));
     }
 
+    @Transactional
     public Instructor createInstructor(Instructor instructor) {
-        return instructorRepository.create(instructor);
+        return instructorRepository.save(instructor);
     }
 
+    @Transactional
     public Instructor updateInstructor(long id, Instructor instructor) {
-        return instructorRepository.update(id, instructor);
+        Instructor existing = findInstructorById(id);
+        existing.setName(instructor.getName());
+        existing.setEmail(instructor.getEmail());
+        return instructorRepository.save(existing);
     }
 
+    @Transactional
     public Instructor deleteInstructorById(long id) {
-        return instructorRepository.deleteById(id);
+        Instructor existing = findInstructorById(id);
+        instructorRepository.delete(existing);
+        return existing;
     }
 }
